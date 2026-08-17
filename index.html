@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GC MAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-0: #0b0d12;
+      --bg-1: #12151d;
+      --panel: rgba(255, 255, 255, .035);
+      --panel-border: rgba(255, 255, 255, .09);
+      --panel-2: rgba(255, 255, 255, .05);
+      --text: #eef0f5;
+      --text-dim: #9298a8;
+      --text-faint: #5b6172;
+      --violet: #8b7bff;
+      --violet-2: #5b4bff;
+      --lime: #c8ff5c;
+      --cyan: #5ce1ff;
+      --coral: #ff7a6b;
+      --stage-bg: #f4f2ed;
+      --stage-panel: #ffffff;
+      --stage-panel-border: #e7e3d9;
+      --stage-text: #1c1b1f;
+      --stage-text-dim: #84806f;
+      --empty: #d8d3c4;
+      --danger: #e2483b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: var(--bg-0);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR ---------------------------------------------------- */
+    .sidebar {
+      width: 360px;
+      flex-shrink: 0;
+      position: relative;
+      padding: 30px 26px 36px;
+      overflow-y: auto;
+      background: var(--bg-0);
+      border-right: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: .35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-1 {
+      width: 260px;
+      height: 260px;
+      background: var(--violet-2);
+      top: -90px;
+      left: -90px;
+    }
+
+    .glow-2 {
+      width: 220px;
+      height: 220px;
+      background: var(--lime);
+      bottom: 60px;
+      right: -100px;
+      opacity: .16;
+    }
+
+    .sidebar>*:not(.glow) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #0b0d12;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(139, 123, 255, .45);
+    }
+
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .brand span {
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--text-faint);
+      margin: 0 0 28px;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      resize: vertical;
+      transition: border-color .15s, background .15s;
+    }
+
+    .field input[type="text"]::placeholder,
+    .field textarea::placeholder {
+      color: var(--text-faint);
+    }
+
+    .field input[type="text"]:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--violet);
+      background: rgba(139, 123, 255, .06);
+    }
+
+    .field textarea {
+      min-height: 150px;
+      line-height: 1.6;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+    }
+
+    .row2 {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row2 .field {
+      flex: 1;
+    }
+
+    .num-input {
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .num-input button {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      width: 32px;
+      height: 40px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+
+    .num-input button:hover {
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .num-input input {
+      flex: 1;
+      text-align: center;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .num-input input:focus {
+      outline: none;
+    }
+
+    .num-input input::-webkit-outer-spin-button,
+    .num-input input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .count-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 9px;
+      line-height: 1.55;
+    }
+
+    .count-hint b {
+      color: var(--text);
+    }
+
+    .warn-text {
+      color: var(--coral);
+      font-weight: 600;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 16px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .12s, filter .15s, background .15s, box-shadow .15s;
+      margin-bottom: 10px;
+    }
+
+    .btn:active {
+      transform: scale(.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--violet), var(--violet-2));
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(91, 75, 255, .35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--panel-2);
+      border-color: rgba(255, 255, 255, .16);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-faint);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      margin-bottom: 0;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-dim);
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, .08);
+      margin: 22px 0;
+    }
+
+    .tip {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-dim);
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .tip b {
+      color: var(--lime);
+    }
+
+    /* STAGE -------------------------------------------------------- */
+    .stage {
+      flex: 1;
+      padding: 36px 44px 60px;
+      overflow-x: auto;
+      background: var(--stage-bg);
+      color: var(--stage-text);
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .stage-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin: 0;
+      color: var(--stage-text);
+    }
+
+    .stage-sub {
+      font-size: 12.5px;
+      color: var(--stage-text-dim);
+      margin-top: 5px;
+    }
+
+    .export-btn {
+      background: var(--stage-text);
+      color: var(--stage-bg);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 19px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform .12s;
+    }
+
+    .export-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .board {
+      background: linear-gradient(135deg, #2e7d32, #1b5e20);
+      color: #eef0f5;
+      text-align: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 11px;
+      border-radius: 10px;
+      margin-bottom: 28px;
+      max-width: 900px;
+      box-shadow: 0 10px 24px rgba(20, 15, 50, .12);
+    }
+
+    .room {
+      display: inline-block;
+      background: var(--stage-panel);
+      border: 1px solid var(--stage-panel-border);
+      border-radius: 18px;
+      padding: 28px 24px 32px;
+      box-shadow: 0 1px 2px rgba(20, 15, 10, .03), 0 20px 40px -20px rgba(20, 15, 10, .08);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px 14px;
+    }
+
+    .col-head {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .07em;
+      color: var(--stage-text-dim);
+      text-align: center;
+      padding-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .desk {
+      position: relative;
+      width: 118px;
+      min-height: 64px;
+      background: #fbfaf6;
+      border: 1.5px solid var(--stage-panel-border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--stage-text);
+      box-shadow: 0 1px 0 rgba(20, 15, 10, .04);
+      transition: transform .12s ease, box-shadow .15s ease, border-color .15s;
+    }
+
+    .desk:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 18px -6px rgba(20, 15, 10, .14);
+    }
+
+    .desk:focus-visible {
+      outline: 2px solid var(--violet);
+      outline-offset: 2px;
+    }
+
+    .desk.empty {
+      background: transparent;
+      border: 1.5px dashed var(--empty);
+      color: var(--stage-text-dim);
+      font-weight: 500;
+      font-style: italic;
+      font-size: 12px;
+    }
+
+    .desk.selected {
+      border: 2px solid var(--violet-2);
+      box-shadow: 0 0 0 5px rgba(91, 75, 255, .14);
+      transform: translateY(-3px);
+    }
+
+    .seat-tag {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: var(--stage-text-dim);
+      opacity: .6;
+    }
+
+    .edit-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(20, 15, 10, .06);
+      color: var(--stage-text-dim);
+      font-size: 11px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .desk:hover .edit-btn {
+      display: flex;
+    }
+
+    .edit-btn:hover {
+      background: rgba(20, 15, 10, .12);
+      color: var(--stage-text);
+    }
+
+    .desk input.inline-edit {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--stage-text);
+    }
+
+    .desk input.inline-edit:focus {
+      outline: none;
+    }
+
+    .empty-state {
+      max-width: 440px;
+      padding: 44px 10px;
+      color: var(--stage-text-dim);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .empty-state b {
+      color: var(--stage-text);
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--stage-text-dim);
+      flex-wrap: wrap;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .credits {
+      margin-top: 32px;
+      font-size: 11.5px;
+      color: var(--text-faint);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .credits a {
+      color: var(--violet);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color .15s;
+    }
+
+    .credits a:hover {
+      color: var(--cyan);
+    }
+
+    /* RESPONSIVE ----------------------------------------------------- */
+    @media (max-width: 1200px) {
+      .app {
+        display: block;
+        width: 100%;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, .06);
+        padding: 24px 20px;
+        overflow-y: visible;
+      }
+
+      .stage {
+        width: 100%;
+        padding: 24px 20px 40px;
+        box-sizing: border-box;
+        display: block;
+        overflow-x: auto;
+      }
+
+      .stage-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .export-btn {
+        width: 100%;
+        justify-content: center;
+        margin-top: 12px;
+      }
+
+      .board {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .room {
+        padding: 16px;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-x: auto;
+        display: block;
+      }
+    }
+
+    /* PRINT ---------------------------------------------------------- */
+    @media print {
+
+      .sidebar,
+      .export-btn,
+      .stage-sub,
+      .legend,
+      .edit-btn {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .stage {
+        padding: 0;
+        background: #fff;
+      }
+
+      .room {
+        box-shadow: none;
+        background: #fff;
+        padding: 6px;
+        border: none;
+      }
+
+      .board {
+        box-shadow: none;
+        max-width: 100%;
+      }
+
+      .app {
+        display: block;
+      }
+    }
+
+    @page {
+      size: landscape;
+      margin: 14mm;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+
+      <div class="brand-row">
+        <div class="brand-mark">GC</div>
+        <p class="brand">G Class<span>MAP</span></p>
+      </div>
+      <p class="subtitle">Monte a disposição da turma, sorteie os lugares e exporte em PDF.</p>
+
+      <div class="field">
+        <label for="turma">Nome da turma</label>
+        <input type="text" id="turma" placeholder="Ex: 1º ANO A — VESPERTINO">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Filas</label>
+          <div class="num-input">
+            <button type="button" onclick="stepValue('filas',-1)">−</button>
+            <input type="number" id="filas" value="7" min="1" max="14">
+            <button type="button" onclick="stepValue('filas',1)">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Cadeiras / fila</label>
+          <div class="num-input">
+            <button type="button" onclick="stepValue('cadeiras',-1)">−</button>
+            <input type="number" id="cadeiras" value="6" min="1" max="14">
+            <button type="button" onclick="stepValue('cadeiras',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="alunos">Alunos (um nome por linha)</label>
+        <textarea id="alunos" placeholder="Ana Vitória&#10;Carlos Eduardo&#10;Maria Cecília&#10;..."></textarea>
+      </div>
+
+      <p class="count-hint" id="countHint">0 alunos cadastrados · 42 cadeiras disponíveis</p>
+
+      <button class="btn btn-primary" id="generateBtn" onclick="generateMap()">✦ Sortear mapa de sala</button>
+      <button class="btn btn-secondary" onclick="reshuffle()">↻ Novo sorteio</button>
+      <button class="btn btn-ghost" onclick="clearMap()">Limpar mapa</button>
+
+      <div class="divider"></div>
+      <div class="tip">
+        <b>Como editar depois de sortear:</b><br>
+        • Clique em duas cadeiras para trocar os alunos de lugar.<br>
+        • Clique no ✎ de uma cadeira para digitar/corrigir um nome direto nela.
+      </div>
+
+      <div class="credits">
+        Sistema desenvolvido com ❤️ pelo<br>
+        <a href="https://www.instagram.com/eu_inovador/" target="_blank">Prof. Gêrlan Cardoso</a>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-header">
+        <div>
+          <h1 class="stage-title" id="stageTitle">Mapa de sala</h1>
+          <p class="stage-sub" id="stageSub">Preencha os dados ao lado e clique em "Sortear mapa de sala".</p>
+        </div>
+        <button class="export-btn" onclick="window.print()">⭳ Exportar em PDF</button>
+      </div>
+
+      <div class="board">📋 Quadro — frente da sala</div>
+
+      <div class="room" id="roomWrap" style="display:none;">
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        Nenhum mapa gerado ainda. Informe o <b>número de filas</b>, a <b>quantidade de cadeiras por fila</b> e cole a
+        <b>lista de alunos</b> ao lado — depois clique em <b>Sortear mapa de sala</b>.
+      </div>
+
+      <div class="legend" id="legend" style="display:none;">
+        <span><span class="swatch" style="background:#fbfaf6; border:1.5px solid var(--stage-panel-border);"></span>
+          Aluno alocado</span>
+        <span><span class="swatch" style="background:transparent; border:1.5px dashed var(--empty);"></span> Cadeira
+          livre</span>
+        <span><span class="swatch" style="background:transparent; border:2px solid var(--violet-2);"></span> Selecionado
+          para troca</span>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    let seats = [];       // flat array, column-major: seats[filaIndex][cadeiraIndex] = name or ""
+    let numFilas = 0, numCadeiras = 0;
+    let selectedIndex = null; // {f, c}
+    let lastRoster = [];
+
+    function stepValue(id, delta) {
+      const el = document.getElementById(id);
+      let v = parseInt(el.value || '0', 10) + delta;
+      v = Math.max(parseInt(el.min, 10), Math.min(parseInt(el.max, 10), v));
+      el.value = v;
+      updateHint();
+    }
+
+    function getRoster() {
+      return document.getElementById('alunos').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    function updateHint() {
+      const roster = getRoster();
+      const filas = parseInt(document.getElementById('filas').value || '0', 10);
+      const cadeiras = parseInt(document.getElementById('cadeiras').value || '0', 10);
+      const capacity = filas * cadeiras;
+      const hint = document.getElementById('countHint');
+      const btn = document.getElementById('generateBtn');
+      if (roster.length > capacity) {
+        hint.innerHTML = `<span class="warn-text">${roster.length} alunos cadastrados · apenas ${capacity} cadeiras disponíveis — aumente filas/cadeiras.</span>`;
+        btn.disabled = true;
+      } else {
+        hint.innerHTML = `<b>${roster.length}</b> alunos cadastrados · <b>${capacity}</b> cadeiras disponíveis`;
+        btn.disabled = roster.length === 0 || capacity === 0;
+      }
+    }
+
+    document.getElementById('alunos').addEventListener('input', updateHint);
+    document.getElementById('filas').addEventListener('input', updateHint);
+    document.getElementById('cadeiras').addEventListener('input', updateHint);
+    document.getElementById('turma').addEventListener('input', () => {
+      const t = document.getElementById('turma').value.trim();
+      document.getElementById('stageTitle').textContent = t.length ? t : 'Mapa de sala';
+    });
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildSeatsFromRoster(roster) {
+      const shuffled = shuffle(roster);
+      const s = [];
+      let k = 0;
+      for (let f = 0; f < numFilas; f++) {
+        const col = [];
+        for (let c = 0; c < numCadeiras; c++) {
+          col.push(k < shuffled.length ? shuffled[k] : "");
+          k++;
+        }
+        s.push(col);
+      }
+      return s;
+    }
+
+    function generateMap() {
+      const roster = getRoster();
+      numFilas = parseInt(document.getElementById('filas').value || '0', 10);
+      numCadeiras = parseInt(document.getElementById('cadeiras').value || '0', 10);
+      if (roster.length === 0 || numFilas * numCadeiras === 0) return;
+      if (roster.length > numFilas * numCadeiras) return;
+
+      lastRoster = roster;
+      seats = buildSeatsFromRoster(roster);
+      selectedIndex = null;
+      renderGrid();
+
+      document.getElementById('stageSub').textContent =
+        `${roster.length} alunos distribuídos em ${numFilas} filas × ${numCadeiras} cadeiras.`;
+    }
+
+    function reshuffle() {
+      if (lastRoster.length === 0) return;
+      seats = buildSeatsFromRoster(lastRoster);
+      selectedIndex = null;
+      renderGrid();
+    }
+
+    function clearMap() {
+      seats = [];
+      lastRoster = [];
+      selectedIndex = null;
+      document.getElementById('roomWrap').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'block';
+      document.getElementById('legend').style.display = 'none';
+      document.getElementById('stageSub').textContent = 'Preencha os dados ao lado e clique em "Sortear mapa de sala".';
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      grid.style.gridTemplateColumns = `repeat(${numFilas}, auto)`;
+      grid.innerHTML = '';
+
+      for (let f = 0; f < numFilas; f++) {
+        const head = document.createElement('div');
+        head.className = 'col-head';
+        head.textContent = `Fila ${f + 1}`;
+        head.style.gridColumn = f + 1;
+        head.style.gridRow = 1;
+        grid.appendChild(head);
+      }
+
+      for (let c = 0; c < numCadeiras; c++) {
+        for (let f = 0; f < numFilas; f++) {
+          const name = seats[f][c];
+          const desk = document.createElement('button');
+          desk.type = 'button';
+          desk.className = 'desk' + (name ? '' : ' empty');
+          desk.style.gridColumn = f + 1;
+          desk.style.gridRow = c + 2;
+          desk.setAttribute('aria-label', name ? `${name}, fila ${f + 1}, cadeira ${c + 1}` : `Cadeira livre, fila ${f + 1}, cadeira ${c + 1}`);
+          if (selectedIndex && selectedIndex.f === f && selectedIndex.c === c) {
+            desk.classList.add('selected');
+          }
+
+          const tag = document.createElement('span');
+          tag.className = 'seat-tag';
+          tag.textContent = `F${f + 1}·${c + 1}`;
+          desk.appendChild(tag);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'edit-btn';
+          editBtn.textContent = '✎';
+          editBtn.title = 'Editar nome desta cadeira';
+          editBtn.onclick = (e) => { e.stopPropagation(); startInlineEdit(f, c); };
+          desk.appendChild(editBtn);
+
+          const label = document.createElement('span');
+          label.className = 'desk-label';
+          label.textContent = name || 'livre';
+          desk.appendChild(label);
+
+          desk.onclick = () => handleDeskClick(f, c);
+
+          grid.appendChild(desk);
+        }
+      }
+
+      document.getElementById('roomWrap').style.display = 'inline-block';
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('legend').style.display = 'flex';
+    }
+
+    function handleDeskClick(f, c) {
+      if (selectedIndex === null) {
+        selectedIndex = { f, c };
+        renderGrid();
+        return;
+      }
+      if (selectedIndex.f === f && selectedIndex.c === c) {
+        selectedIndex = null;
+        renderGrid();
+        return;
+      }
+      const tmp = seats[f][c];
+      seats[f][c] = seats[selectedIndex.f][selectedIndex.c];
+      seats[selectedIndex.f][selectedIndex.c] = tmp;
+      selectedIndex = null;
+      renderGrid();
+    }
+
+    function startInlineEdit(f, c) {
+      selectedIndex = null;
+      renderGrid();
+      const grid = document.getElementById('grid');
+      const desks = grid.querySelectorAll('.desk');
+      let target = null;
+      desks.forEach(d => {
+        if (parseInt(d.style.gridColumn, 10) === f + 1 && parseInt(d.style.gridRow, 10) === c + 2) {
+          target = d;
+        }
+      });
+      if (!target) return;
+      const label = target.querySelector('.desk-label');
+      const current = seats[f][c];
+      const input = document.createElement('input');
+      input.className = 'inline-edit';
+      input.value = current;
+      input.placeholder = 'Nome do aluno';
+      label.replaceWith(input);
+      input.focus();
+      input.select();
+
+      const commit = () => {
+        seats[f][c] = input.value.trim();
+        renderGrid();
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { commit(); }
+        if (e.key === 'Escape') { renderGrid(); }
+      });
+      input.addEventListener('blur', commit);
+    }
+
+    updateHint();
+  </script>
+</body>
+
+</html>
